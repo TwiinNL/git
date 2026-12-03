@@ -21,7 +21,7 @@
   if (window.TwiinAddons) return;
 
   // Bump this after every change, so browsers fetch the new module files.
-  var VERSION = '2026-12-03.6';
+  var VERSION = '2026-12-03.7';
 
   // Base URL = the folder this loader is served from. No host is hard-coded.
   var me = document.currentScript ||
@@ -71,10 +71,7 @@
     afsprakenstelsel: {
       modules: ['info-button', 'versions'],
       settings: {
-        tags: {
-          shape: 'square',                         // as before on this site; remove for round pills
-          colours: { 'Via programma': 'Purple' }   // differs from the shared list (Grey)
-        },
+        // tags: { shape: 'square' },   // optional: square badges instead of round pills
         versions: {
           deprecatedPrefix: '/uitgefaseerd',
           currentUrl: 'https://afsprakenstelsel.twiin.nl/normatief',

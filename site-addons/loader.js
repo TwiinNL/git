@@ -5,8 +5,9 @@
  * Each Scroll site only contains the small snippet from scroll-sites-snippet.js,
  * which loads this file. This file decides, per site, which modules to load.
  *
- * Add a module:   put modules/<name>.js and/or modules/<name>.css next to this file
- *                 and add <name> to the sites that need it in SITES below.
+ * Add a module:   put modules/<name>.js and/or modules/<name>.css next to this file,
+ *                 add it to MODULE_FILES, and to COMMON_MODULES (all sites) or to
+ *                 the sites that need it in SITES below.
  * Change a site:  edit its entry in SITES. No change in Scroll Sites is needed.
  *
  * Test switches (add to any page URL):
@@ -20,7 +21,7 @@
   if (window.TwiinAddons) return;
 
   // Bump this after every change, so browsers fetch the new module files.
-  var VERSION = '2026-12-03.4';
+  var VERSION = '2026-12-03.6';
 
   // Base URL = the folder this loader is served from. No host is hard-coded.
   var me = document.currentScript ||
@@ -28,19 +29,30 @@
   var BASE = me ? me.src.replace(/[^\/]*(\?.*)?$/, '') : '';
 
   /*
+   * Modules for every site, loaded first and in this order.
+   * A site can switch one off with  without: ['<module>']  (e.g. begrippen-tooltip).
+   *   base               hides theme features we don't use (AI actions, ...)
+   *   tags               coloured Status-macro badges (one shared label list)
+   *   begrippen-tooltip  definitions on hover for begrip links (optional per site)
+   */
+  var COMMON_MODULES = ['base', 'tags', 'begrippen-tooltip'];
+
+  /*
    * Per-site configuration. The key is the first part of the host name:
    * consultatie.twiin.nl -> "consultatie". A host that starts with a key also
    * matches it (consultatie-test.twiin.nl -> "consultatie"). Every other host
    * gets the configuration named in FALLBACK_SITE (see below): 'default'.
    *
-   * modules:  loaded in this order. "name" loads modules/name.css and modules/name.js
-   *           (whichever exists in MODULE_FILES). A full https:// URL loads that script as is.
+   * modules:  loaded after COMMON_MODULES, in this order. "name" loads modules/name.css
+   *           and modules/name.js (whichever exists in MODULE_FILES). A full https:// URL
+   *           loads that script as is.
+   * without:  common modules to leave out on this site (optional).
    * settings: passed to modules through TwiinAddons.settings('<module>').
    */
   var SITES = {
     consultatie: {
-      modules: ['base', 'begrippen-tooltip'
-        // 'feedback'  // consultatie gesloten; uncomment to switch feedback on again
+      modules: [
+        // 'feedback'   // off between consultation rounds; uncomment to switch it on
       ],
       settings: {
         feedback: { collectorId: '43cf9a4d' }
@@ -48,7 +60,7 @@
     },
 
     ontwikkelsupplement: {
-      modules: ['base', 'begrippen-tooltip', 'tags', 'feedback',
+      modules: ['feedback',
         'https://register.twiin.nl/inject.js'   // register widget, runs only on its own page
       ],
       settings: {
@@ -57,7 +69,7 @@
     },
 
     afsprakenstelsel: {
-      modules: ['base', 'begrippen-tooltip', 'tags', 'info-button', 'versions'],
+      modules: ['info-button', 'versions'],
       settings: {
         tags: {
           shape: 'square',                         // as before on this site; remove for round pills
@@ -83,10 +95,9 @@
       }
     },
 
-    // General setup for every other address (internal, test and preview versions).
-    // Only modules that work on any site: no feedback (needs a collector) and no versions.
+    // Every other address: internal, test and preview versions.
     'default': {
-      modules: ['base', 'begrippen-tooltip', 'info-button', 'tags'],
+      modules: ['info-button'],
       settings: {}
     }
   };
@@ -143,7 +154,9 @@
   if (params.has('disable-addons')) { log('disabled by URL'); return; }
   if (!site) { log('no configuration for host', location.hostname); return; }
 
-  var modules = site.modules;
+  var modules = COMMON_MODULES.filter(function (m) {
+    return !(site.without && site.without.indexOf(m) >= 0);
+  }).concat(site.modules || []);
   if (params.get('addons')) {
     modules = params.get('addons').split(',').map(function (s) { return s.trim(); });
   }

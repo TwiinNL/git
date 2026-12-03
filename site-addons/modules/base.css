@@ -1,6 +1,7 @@
 /*
- * Base - general tweaks for all Twiin Scroll Sites
- * (moved from the "Overig" section of the old Custom CSS)
+ * Module: base - loaded on every site (COMMON_MODULES in loader.js)
+ * Hides Scroll Sites theme features that the Twiin sites don't use.
+ * Add more rules here when other theme features need to be switched off.
  */
 
 /* Hide the AI actions menu */

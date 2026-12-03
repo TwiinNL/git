@@ -1,9 +1,35 @@
 /*
  * Module: feedback - styles
- *
- * MIGRATION: move the feedback CSS here from the Custom CSS of ontwikkelsupplement:
- * the "Feedback-knop" section (#myCustomTrigger ...) and any other #jic-... / feedback
- * panel rules. Then remove them from the Scroll site.
+ * The "Feedback indienen" button. The panel itself is styled by feedback.js
+ * (inline <style id="jic-inline-style">).
  */
 
-/* >>> paste the feedback CSS here <<< */
+/* ── Feedback-knop ── */
+#myCustomTrigger {
+  font-family: "Albert Sans", sans-serif;
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #ff8c02;
+  color: #fff;
+  border: 0;
+  border-radius: 9999px;
+  padding: 12px 20px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(0,0,0,.2);
+  z-index: 2147483000;
+  transition: transform .06s ease-out, background-color .15s ease-in-out;
+}
+#myCustomTrigger:hover  { background: #ef4864; }
+#myCustomTrigger:active { transform: translateY(1px); }
+#myCustomTrigger:disabled {
+  background: #bbb !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+@media (max-width: 480px) {
+  #myCustomTrigger { bottom: 16px; right: 16px; padding: 10px 16px; font-size: 15px; }
+}

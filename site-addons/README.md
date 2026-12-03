@@ -28,8 +28,8 @@ https://register.twiin.nl/inject.js   (external module, checks its own page)
 | `loader.js` | Site configuration (`SITES`) and the module loader. |
 | `modules/base.css` | General tweaks for all sites (hides `ai-actions`). |
 | `modules/begrippen-tooltip.*` | Hover definitions for begrip links in the page content. |
-| `modules/feedback.*` | Feedback button and Jira collector. **To be filled in** (see the file). |
-| `modules/tags.*` | Coloured Status-macro badges. **To be filled in** (see the file). |
+| `modules/feedback.*` | Feedback button and Jira collector (collector id per site in `loader.js`). |
+| `modules/tags.*` | Coloured Status-macro badges and `.conf-badge` / `.title-tag` styles. |
 
 ## Hosting
 
@@ -62,8 +62,6 @@ Add to any page URL:
 ## Migration
 
 1. Merge this folder into `main` of `TwiinNL/git` (published at git.twiin.nl).
-2. Fill in `modules/feedback.*` and `modules/tags.*` from the current Custom JS/CSS of
-   ontwikkelsupplement (instructions at the top of each file).
-3. Check the `afsprakenstelsel` entry in `SITES`.
-4. Per site: replace the Custom JS with the snippet, empty the Custom CSS, publish.
-5. Test each site with `?addons-debug`.
+2. Check the `afsprakenstelsel` entry in `SITES`.
+3. Per site: replace the Custom JS with the snippet, empty the Custom CSS, publish.
+4. Test each site with `?addons-debug`.

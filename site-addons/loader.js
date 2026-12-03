@@ -19,7 +19,7 @@
   if (window.TwiinAddons) return;
 
   // Bump this after every change, so browsers fetch the new module files.
-  var VERSION = '2026-12-03.1';
+  var VERSION = '2026-12-03.2';
 
   // Base URL = the folder this loader is served from. No host is hard-coded.
   var me = document.currentScript ||

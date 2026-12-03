@@ -108,6 +108,10 @@
     // Uitwisseling (register)
     'Verwijzing': 'Purple',
     'Overdracht': 'Sky',
+    // Toepassing / stelsel (register)
+    'MedMij': 'Teal',
+    'AORTA': 'Coral',
+    'NUTS': 'Sky',
     // Gegevens
     'BgZ': 'Purple',
     'Beelden': 'Lime',

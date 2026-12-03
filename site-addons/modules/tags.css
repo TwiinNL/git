@@ -13,7 +13,8 @@
  *      (bv. gewone "On track"-macro's) blijven onaangetast.
  *
  *  .tag
- *    — losse <span class="tag"> in HTML-macro's of templates.
+ *    — losse <span class="tag"> in HTML-macro's, templates of widgets (register).
+ *      Een .tag met een niet-bekend label krijgt het neutrale grijs hieronder.
  */
 
 span[data-component="status"][data-tag],
@@ -31,6 +32,13 @@ span[data-component="status"][data-tag],
   margin: 2px 3px 2px 0;
   box-shadow: none;
   text-decoration: none;
+}
+
+/* Neutral colour for a .tag whose label is not in tags.js (listed ones get inline colours) */
+.tag {
+  background: #DFE1E6;
+  color: #42526E;
+  white-space: nowrap;
 }
 
 /* Square corners for sites with settings.tags.shape = 'square' */

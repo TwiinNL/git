@@ -29,7 +29,7 @@ https://register.twiin.nl/inject.js   (external module, checks its own page)
 | `modules/base.css` | General tweaks for all sites (hides `ai-actions`). |
 | `modules/begrippen-tooltip.*` | Hover definitions for begrip links in the page content. |
 | `modules/feedback.*` | Feedback button and panel, sends to a Jira collector (id per site in `loader.js`). |
-| `modules/tags.*` | Coloured Status-macro badges and `.conf-badge` / `.title-tag` styles. Per site: `shape`, extra `colours`. |
+| `modules/tags.*` | Coloured badges for Status macros and `<span class="tag">` (also the register's labels), plus `.conf-badge` / `.title-tag`. Picks up content added later; widgets can call `TwiinTags.apply(el)`. Per site: `shape`, extra `colours`. New labels: add them to `TAG_COLOURS` in `tags.js`. |
 | `modules/info-button.*` | "Nieuw bij Twiin? Kijk hier eerst!" button. Not together with `feedback` (same corner). |
 | `modules/versions.*` | Version tiles on the home page and the banner/dimming for deprecated releases. Versions list in `loader.js`. |
 

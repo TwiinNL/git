@@ -1,7 +1,13 @@
 /*
  * Module: tags
- * Colours Confluence Status macros (span[data-component="status"]) by their label.
- * Labels are matched case-insensitively. Labels that are not listed stay untouched.
+ * Colours badges by their label, for every site:
+ *   - Confluence Status macros: span[data-component="status"]
+ *   - plain <span class="tag">Label</span>, e.g. from HTML macros or injected widgets
+ *     such as the register (register.twiin.nl/inject.js)
+ * Labels are matched case-insensitively. Status macros with an unlisted label stay
+ * untouched; an unlisted .tag gets the neutral grey from tags.css.
+ * Content added later (widgets, client-side navigation) is coloured automatically;
+ * widgets can also call window.TwiinTags.apply(element) right after rendering.
  * The badge shape is in modules/tags.css.
  *
  * Settings (loader.js SITES.<site>.settings.tags), all optional:
@@ -91,6 +97,17 @@
     'Nieuwe behandelaar': 'Pink',
     'Verwijzer': 'Purple',
     'Dossierhouder': 'Navy',
+    // Soort afspraak (register)
+    'Vertrouwensafspraak': 'Green',
+    'Procesafspraak': 'Blue',
+    'Technische afspraak': 'Purple',
+    // Zorgdomein (register)
+    'MSZ': 'Blue',
+    'VVT': 'Green',
+    'HA': 'Amber',
+    // Uitwisseling (register)
+    'Verwijzing': 'Purple',
+    'Overdracht': 'Sky',
     // Gegevens
     'BgZ': 'Purple',
     'Beelden': 'Lime',
@@ -127,20 +144,40 @@
 
   if (cfg.shape === 'square') document.documentElement.setAttribute('data-tag-shape', 'square');
 
-  function rewriteStatusMacros() {
-    document.querySelectorAll('span[data-component="status"]').forEach(function (el) {
+  var SELECTOR = 'span[data-component="status"], .tag';
+
+  // Colour every listed badge inside root (default: the whole page).
+  function apply(root) {
+    var els = (root || document).querySelectorAll(SELECTOR);
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
       var text = el.textContent.trim();
+      if (el.getAttribute('data-tag') === text) continue; // already done
       var tag = TAG_INDEX[text.toUpperCase()];
-      if (!tag) return; // not listed: leave untouched
+      if (!tag) continue; // not listed: leave untouched
       el.setAttribute('data-tag', text); // activates the badge shape in tags.css
       el.style.background = tag.bg;
       el.style.color = tag.color;
-    });
+    }
+  }
+
+  window.TwiinTags = { apply: apply };
+
+  // Colour badges that are added to the page later, e.g. by the register widget.
+  function watch() {
+    apply(document);
+    if (!window.MutationObserver) return;
+    var pending = false;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      setTimeout(function () { pending = false; apply(document); }, 100);
+    }).observe(document.body, { childList: true, subtree: true });
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', rewriteStatusMacros);
+    document.addEventListener('DOMContentLoaded', watch);
   } else {
-    rewriteStatusMacros();
+    watch();
   }
 })();

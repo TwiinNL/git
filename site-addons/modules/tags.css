@@ -1,0 +1,8 @@
+/*
+ * Module: tags - styles
+ *
+ * MIGRATION: move the "Tag badge" section (span[data-component="status"][data-tag] ...)
+ * from the Custom CSS of ontwikkelsupplement to here, then remove it from the Scroll site.
+ */
+
+/* >>> paste the tag badge CSS here <<< */

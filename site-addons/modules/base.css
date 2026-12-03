@@ -1,0 +1,9 @@
+/*
+ * Base - general tweaks for all Twiin Scroll Sites
+ * (moved from the "Overig" section of the old Custom CSS)
+ */
+
+/* Hide the AI actions menu */
+ai-actions {
+  display: none;
+}

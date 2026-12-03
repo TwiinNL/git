@@ -122,7 +122,7 @@
     'Landelijk': 'Navy',
     'Via Twiin': 'Teal',
     'Geen': 'Grey',
-    'Via programma': 'Grey',
+    'Via programma': 'Purple',
     'Via (kwaliteits)richtlijn': 'Amber',
     'Via Nictiz': 'Blue',
     'Via NTV': 'Coral',

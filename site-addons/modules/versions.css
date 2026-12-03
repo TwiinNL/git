@@ -1,0 +1,7 @@
+/*
+ * Module: versions - styles
+ * Dims the content of deprecated releases (class set by versions.js).
+ */
+html.is-uitgefaseerd .article-page.body {
+  opacity: 0.6;
+}

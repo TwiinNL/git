@@ -28,8 +28,22 @@ https://register.twiin.nl/inject.js   (external module, checks its own page)
 | `loader.js` | Site configuration (`SITES`) and the module loader. |
 | `modules/base.css` | General tweaks for all sites (hides `ai-actions`). |
 | `modules/begrippen-tooltip.*` | Hover definitions for begrip links in the page content. |
-| `modules/feedback.*` | Feedback button and Jira collector (collector id per site in `loader.js`). |
-| `modules/tags.*` | Coloured Status-macro badges and `.conf-badge` / `.title-tag` styles. |
+| `modules/feedback.*` | Feedback button and panel, sends to a Jira collector (id per site in `loader.js`). |
+| `modules/tags.*` | Coloured Status-macro badges and `.conf-badge` / `.title-tag` styles. Per site: `shape`, extra `colours`. |
+| `modules/info-button.*` | "Nieuw bij Twiin? Kijk hier eerst!" button. Not together with `feedback` (same corner). |
+| `modules/versions.*` | Version tiles on the home page and the banner/dimming for deprecated releases. Versions list in `loader.js`. |
+
+## Sites
+
+| Site | Modules |
+|---|---|
+| consultatie | base, begrippen-tooltip (feedback off: consultatie gesloten) |
+| ontwikkelsupplement | base, begrippen-tooltip, tags, feedback, register widget |
+| afsprakenstelsel | base, begrippen-tooltip, tags (square), info-button, versions |
+| default (every other address) | base, begrippen-tooltip, info-button, tags |
+
+**New release of the afsprakenstelsel:** edit `SITES.afsprakenstelsel.settings.versions.categories`
+in `loader.js` (move the old version to `uitgefaseerd`), bump `VERSION`, push.
 
 ## Hosting
 
@@ -38,6 +52,18 @@ This folder lives in the GitHub repository `TwiinNL/git`, which GitHub Pages pub
 `https://git.twiin.nl/site-addons/loader.js`. A push to `main` is live within a minute or two.
 The loader works out its own base URL, so the folder can be moved without code changes
 (only the snippet in Scroll Sites would need the new address).
+
+## Which configuration a site gets
+
+`loader.js` picks one entry from `SITES` per address, in this order:
+
+1. `?addons-site=<name>` in the URL (for testing)
+2. **Exact:** the first part of the host name, e.g. `consultatie.twiin.nl` → `consultatie`
+3. **Prefix:** a host that starts with a name, e.g. `afsprakenstelsel-acc.twiin.nl` → `afsprakenstelsel`
+4. **Fallback:** any other address (internal, test or preview versions) → `FALLBACK_SITE`,
+   set to `default`. Set it to `null` to load nothing on unknown addresses.
+
+With `?addons-debug` the console shows which entry was chosen and why.
 
 ## Making changes
 
@@ -56,12 +82,12 @@ Add to any page URL:
 
 - `?addons-debug`: list loaded files in the browser console
 - `?addons=begrippen-tooltip`: load only the named modules
+- `?addons-site=consultatie`: use another site's configuration
 - `?disable-addons`: load nothing from the shared source
 - `?disable-custom-overrides=true`: Scroll Sites' own switch; skips the snippet too
 
 ## Migration
 
 1. Merge this folder into `main` of `TwiinNL/git` (published at git.twiin.nl).
-2. Check the `afsprakenstelsel` entry in `SITES`.
-3. Per site: replace the Custom JS with the snippet, empty the Custom CSS, publish.
-4. Test each site with `?addons-debug`.
+2. Per site: replace the Custom JS with the snippet, empty the Custom CSS, publish.
+3. Test each site with `?addons-debug`.

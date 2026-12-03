@@ -1,15 +1,21 @@
 /*
- * Module: tags  (colours Confluence Status macros: span[data-component="status"])
- * Loaded by loader.js on the sites that list 'tags'.
- * Shape of the badges: modules/tags.css. Colours per label: TAG_COLOURS below.
+ * Module: tags
+ * Colours Confluence Status macros (span[data-component="status"]) by their label.
+ * Labels are matched case-insensitively. Labels that are not listed stay untouched.
+ * The badge shape is in modules/tags.css.
+ *
+ * Settings (loader.js SITES.<site>.settings.tags), all optional:
+ *   shape:   'pill' (default, round ends) or 'square' (3px corners)
+ *   colours: { '<label>': '<colour name>' } to override or add labels for one site
  */
-if (!window.__twiinTags) {
-  window.__twiinTags = true;
-
-// ── Tag-injectie (moved unchanged from the Scroll Sites Custom JS) ──
 (function () {
   'use strict';
+  if (window.__twiinTags) return;
+  window.__twiinTags = true;
 
+  var cfg = (window.TwiinAddons && window.TwiinAddons.settings('tags')) || {};
+
+  // Colour palette: name -> { bg, color }. Edit the hex values here to restyle a colour.
   var COLOURS = {
     Amber: { bg: '#FFF0B3', color: '#7A4F00' },
     Blue: { bg: '#DEEBFF', color: '#0052CC' },
@@ -23,16 +29,17 @@ if (!window.__twiinTags) {
     Pink: { bg: '#F797D2', color: '#FFFFFF' },
     Purple: { bg: '#EAE6FF', color: '#403294' },
     Red: { bg: '#FFEBE6', color: '#DE350B' },
+    Sky: { bg: '#B3F5FF', color: '#206B74' },
     Teal: { bg: '#E6FCFF', color: '#505F79' },
-    Yellow: { bg: '#FFFAE6', color: '#974F0C' },
-	Sky: { bg: '#B3F5FF', color: '#206B74' },
+    Yellow: { bg: '#FFFAE6', color: '#974F0C' }
   };
 
-  // Tag-opties
-
+  // Label -> colour name (shared by all sites; case-insensitive).
   var TAG_COLOURS = {
+    // Ja/nee
     'Ja': 'Green',
     'Nee': 'Yellow',
+    // Status
     'Draft': 'Teal',
     'Trial': 'Yellow',
     'Candidate': 'Purple',
@@ -40,15 +47,18 @@ if (!window.__twiinTags) {
     'Uitgefaseerd': 'Red',
     'Informative': 'Grey',
     'Vervallen': 'Dark',
+    // Soort
     'Eis': 'Green',
     'Specificatie': 'Amber',
     'Richtlijn': 'Pink',
     'Afspraak': 'Lime',
+    // Verplichting
     'Moet': 'Lime',
     'Zou moeten': 'Teal',
     'Mag niet': 'Red',
     'Zou niet moeten': 'Dark',
     'Mag': 'Yellow',
+    // Generieke functies
     'Identificatie': 'Blue',
     'Authenticatie': 'Navy',
     'Autorisatie': 'Teal',
@@ -60,10 +70,12 @@ if (!window.__twiinTags) {
     'Transparantie': 'Pink',
     'Netwerkbeveiliging': 'Red',
     'Routering': 'Coral',
+    // Communicatiepatronen
     'Notified Pull': 'Orange',
     'Pull': 'Yellow',
     'Indexed Pull': 'Coral',
     'Push': 'Pink',
+    // Rollen
     'GTK': 'Blue',
     'GTK Beheerder': 'Navy',
     'GTK Leverancier': 'Purple',
@@ -79,9 +91,11 @@ if (!window.__twiinTags) {
     'Nieuwe behandelaar': 'Pink',
     'Verwijzer': 'Purple',
     'Dossierhouder': 'Navy',
+    // Gegevens
     'BgZ': 'Purple',
     'Beelden': 'Lime',
     'Correspondentie': 'Teal',
+    // Reikwijdte en herkomst
     'Specifiek': 'Purple',
     'Generiek': 'Orange',
     'Landelijk': 'Navy',
@@ -91,37 +105,36 @@ if (!window.__twiinTags) {
     'Via (kwaliteits)richtlijn': 'Amber',
     'Via Nictiz': 'Blue',
     'Via NTV': 'Coral',
+    // Validatie
     'Technisch': 'Amber',
     'Functioneel': 'Pink',
     'Zelfverklaring': 'Teal',
     '(Keten)test': 'Coral',
-    'Externe verklaring': 'Grey',
+    'Externe verklaring': 'Grey'
   };
 
-  /* TAG_INDEX resolves each tag label (uppercased, for a case-insensitive
-     lookup) straight to its {bg, color} object — built once here from
-     TAG_COLOURS (label -> colour name) + COLOURS (colour name -> {bg,
-     color}), since rewriteStatusMacros() below expects that direct
-     mapping rather than having to chase two lookups itself. */
+  // Uppercased label -> { bg, color }, with this site's overrides applied last.
   var TAG_INDEX = {};
-  Object.keys(TAG_COLOURS).forEach(function (key) {
-    var colour = COLOURS[TAG_COLOURS[key]];
-    if (colour) { TAG_INDEX[key.toUpperCase()] = colour; }
-  });
+  function addColours(map) {
+    Object.keys(map || {}).forEach(function (label) {
+      var colour = COLOURS[map[label]];
+      if (colour) TAG_INDEX[label.toUpperCase()] = colour;
+      else console.warn('[twiin-addons] tags: unknown colour "' + map[label] + '" for "' + label + '"');
+    });
+  }
+  addColours(TAG_COLOURS);
+  addColours(cfg.colours);
+
+  if (cfg.shape === 'square') document.documentElement.setAttribute('data-tag-shape', 'square');
 
   function rewriteStatusMacros() {
     document.querySelectorAll('span[data-component="status"]').forEach(function (el) {
       var text = el.textContent.trim();
-      var tag  = TAG_INDEX[text.toUpperCase()];
-
-      if (!tag) return;
-
-      // Pil-vorm
-      el.setAttribute('data-tag', text);
-
-      // Toepassen kleuren
+      var tag = TAG_INDEX[text.toUpperCase()];
+      if (!tag) return; // not listed: leave untouched
+      el.setAttribute('data-tag', text); // activates the badge shape in tags.css
       el.style.background = tag.bg;
-      el.style.color      = tag.color;
+      el.style.color = tag.color;
     });
   }
 
@@ -130,6 +143,4 @@ if (!window.__twiinTags) {
   } else {
     rewriteStatusMacros();
   }
-
-}());
-}
+})();

@@ -33,6 +33,12 @@ span[data-component="status"][data-tag],
   text-decoration: none;
 }
 
+/* Square corners for sites with settings.tags.shape = 'square' */
+html[data-tag-shape="square"] span[data-component="status"][data-tag],
+html[data-tag-shape="square"] .tag {
+  border-radius: 3px;
+}
+
 /* ── Print ── */
 @media print {
   span[data-component="status"][data-tag] {

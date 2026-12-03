@@ -13,13 +13,14 @@
  *   ?disable-addons          load nothing from this loader
  *   ?addons=a,b              load only these modules (for testing)
  *   ?addons-debug            log what is loaded to the browser console
+ *   ?addons-site=consultatie use another site's configuration (for testing)
  */
 (function () {
   'use strict';
   if (window.TwiinAddons) return;
 
   // Bump this after every change, so browsers fetch the new module files.
-  var VERSION = '2026-12-03.2';
+  var VERSION = '2026-12-03.4';
 
   // Base URL = the folder this loader is served from. No host is hard-coded.
   var me = document.currentScript ||
@@ -28,7 +29,9 @@
 
   /*
    * Per-site configuration. The key is the first part of the host name:
-   * consultatie.twiin.nl -> "consultatie".
+   * consultatie.twiin.nl -> "consultatie". A host that starts with a key also
+   * matches it (consultatie-test.twiin.nl -> "consultatie"). Every other host
+   * gets the configuration named in FALLBACK_SITE (see below): 'default'.
    *
    * modules:  loaded in this order. "name" loads modules/name.css and modules/name.js
    *           (whichever exists in MODULE_FILES). A full https:// URL loads that script as is.
@@ -53,39 +56,92 @@
       }
     },
 
-    // TODO: check which modules this site uses today and fill in its collector id.
     afsprakenstelsel: {
-      modules: ['base', 'begrippen-tooltip'],
+      modules: ['base', 'begrippen-tooltip', 'tags', 'info-button', 'versions'],
+      settings: {
+        tags: {
+          shape: 'square',                         // as before on this site; remove for round pills
+          colours: { 'Via programma': 'Purple' }   // differs from the shared list (Grey)
+        },
+        versions: {
+          deprecatedPrefix: '/uitgefaseerd',
+          currentUrl: 'https://afsprakenstelsel.twiin.nl/normatief',
+          categories: {
+            normatief: [
+              { title: 'Twiin Afsprakenstelsel 1.5.0', href: '/normatief/ta150' },
+              { title: 'Twiin Afsprakenstelsel 1.4.1', href: '/normatief/ta141' }
+            ],
+            uitgefaseerd: [
+              { title: 'Twiin Afsprakenstelsel 1.4.0', href: '/uitgefaseerd/ta140' },
+              { title: 'Twiin Afsprakenstelsel 1.3.1', href: '/uitgefaseerd/ta131' },
+              { title: 'Twiin Afsprakenstelsel 1.3.0', href: '/uitgefaseerd/ta130' },
+              { title: 'Twiin Afsprakenstelsel 1.2.1', href: '/uitgefaseerd/ta121' },
+              { title: 'Twiin Afsprakenstelsel 1.2.0', href: '/uitgefaseerd/ta120' }
+            ]
+          }
+        }
+      }
+    },
+
+    // General setup for every other address (internal, test and preview versions).
+    // Only modules that work on any site: no feedback (needs a collector) and no versions.
+    'default': {
+      modules: ['base', 'begrippen-tooltip', 'info-button', 'tags'],
       settings: {}
     }
   };
+
+  /*
+   * Escape route for every other address: internal, test or preview versions
+   * (for example another Scroll Sites domain) get this site's configuration.
+   * Set to null to load nothing on unknown addresses.
+   */
+  var FALLBACK_SITE = 'default';
 
   // Which files exist per module. Avoids requests for files that are not there.
   var MODULE_FILES = {
     'base':              ['css'],
     'begrippen-tooltip': ['css', 'js'],
     'tags':              ['css', 'js'],
-    'feedback':          ['css', 'js']
+    'feedback':          ['css', 'js'],
+    'info-button':       ['css', 'js'],
+    'versions':          ['css', 'js']
   };
 
   var params = new URLSearchParams(location.search);
   var debug = params.has('addons-debug');
   function log() { if (debug) console.log.apply(console, ['[twiin-addons]'].concat([].slice.call(arguments))); }
 
-  var siteKey = location.hostname.split('.')[0];
-  var site = SITES[siteKey];
+  // Pick the site configuration: URL override, exact match, prefix match, fallback.
+  function findSite(host) {
+    var first = host.split('.')[0];
+    if (SITES[first]) return { key: first, how: 'exact' };
+    var keys = Object.keys(SITES);
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i] === FALLBACK_SITE) continue;
+      if (first.indexOf(keys[i]) === 0) return { key: keys[i], how: 'prefix' };
+    }
+    if (FALLBACK_SITE && SITES[FALLBACK_SITE]) return { key: FALLBACK_SITE, how: 'fallback' };
+    return null;
+  }
+  var forced = params.get('addons-site');
+  var match = forced && SITES[forced] ? { key: forced, how: 'url' } : findSite(location.hostname);
+  var siteKey = match ? match.key : '';
+  var site = match ? SITES[siteKey] : null;
+  log('host', location.hostname, '-> site', siteKey || '(none)', match ? '(' + match.how + ')' : '');
 
   window.TwiinAddons = {
     version: VERSION,
     base: BASE,
     site: siteKey,
+    matchedBy: match ? match.how : null,   // 'exact' | 'prefix' | 'fallback' | 'url'
     settings: function (module) {
       return (site && site.settings && site.settings[module]) || {};
     }
   };
 
   if (params.has('disable-addons')) { log('disabled by URL'); return; }
-  if (!site) { log('no configuration for site', siteKey); return; }
+  if (!site) { log('no configuration for host', location.hostname); return; }
 
   var modules = site.modules;
   if (params.get('addons')) {

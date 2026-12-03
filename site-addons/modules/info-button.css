@@ -1,0 +1,31 @@
+/*
+ * Module: info-button - styles
+ * Same shape as the feedback button (modules/feedback.css), in Twiin purple.
+ */
+#infoButton {
+  font-family: "Albert Sans", sans-serif;
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #9624b5;
+  color: #fff;
+  border: 0;
+  border-radius: 9999px;
+  padding: 12px 20px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+  z-index: 2147483000;
+  transition: transform 0.06s ease-out, background-color 0.15s ease-in-out;
+}
+#infoButton:hover  { background: #ef4864; }
+#infoButton:active { transform: translateY(1px); }
+#infoButton:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(255, 105, 180, 0.5);
+}
+@media (max-width: 480px) {
+  #infoButton { bottom: 16px; right: 16px; padding: 10px 16px; font-size: 15px; }
+}

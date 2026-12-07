@@ -1,0 +1,22 @@
+/*
+ * Twiin site add-ons - all styles in one file, loaded early.
+ *
+ * Each Scroll site loads this from its Custom CSS field, with this single line:
+ *   @import url("https://git.twiin.nl/site-addons/all.css");
+ * Scroll loads that field before the page is first drawn, so these styles apply
+ * without a visible jump. loader.js sees this file is already imported and then
+ * doesn't add the module CSS a second time.
+ *
+ * All module styles are safe on every site: they only touch their own elements
+ * (#myCustomTrigger, #infoButton, .begrip-tooltip, html.is-uitgefaseerd, ...).
+ *
+ * Adding a module with CSS: add an @import line below as well.
+ * The imports have no version number: browsers pick up changes within about
+ * 10 minutes (GitHub Pages cache time).
+ */
+@import url("modules/base.css");
+@import url("modules/tags.css");
+@import url("modules/begrippen-tooltip.css");
+@import url("modules/feedback.css");
+@import url("modules/info-button.css");
+@import url("modules/versions.css");

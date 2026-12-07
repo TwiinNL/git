@@ -1,11 +1,23 @@
 /*
  * The ONLY code in each Scroll site:
  * Site Settings > Look and feel > Customize theme > Code > JS
- * Same snippet on consultatie, ontwikkelsupplement and afsprakenstelsel.
  * Leave the CSS field empty: all styles come from the shared source.
  *
- * Replace the URL with where you host the twiin-site-addons folder.
+ * TwiinAddonsConfig holds what belongs to this site only and isn't kept in the repo.
+ * Everything in it is optional; an empty object is fine.
+ *   settings: per-module settings, merged over loader.js, e.g. the feedback collector
+ *   modules:  extra modules for this site, e.g. ['feedback']
+ *   without:  modules to leave out on this site, e.g. ['begrippen-tooltip']
+ *
+ * Feedback is on only while settings.feedback.collectorId is set. To switch it off
+ * (e.g. between consultation rounds), comment out or remove that line and publish.
  */
+window.TwiinAddonsConfig = {
+  settings: {
+    // feedback: { collectorId: 'xxxxxxxx' }   // Jira issue collector id for this site
+  }
+};
+
 (function () {
   var s = document.createElement('script');
   s.src = 'https://git.twiin.nl/site-addons/loader.js';

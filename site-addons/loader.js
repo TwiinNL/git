@@ -10,6 +10,13 @@
  *                 the sites that need it in SITES below.
  * Change a site:  edit its entry in SITES. No change in Scroll Sites is needed.
  *
+ * Site-local settings: the snippet in a Scroll site can define
+ *   window.TwiinAddonsConfig = { settings: {...}, modules: [...], without: [...] }
+ * before it loads this file. Its settings are merged over the ones in SITES (per
+ * module, key by key), its modules are added and its 'without' modules left out.
+ * Values that belong to one site and shouldn't live in this repo, such as the
+ * Jira collector id for feedback, are set there. See scroll-sites-snippet.js.
+ *
  * Test switches (add to any page URL):
  *   ?disable-addons          load nothing from this loader
  *   ?addons=a,b              load only these modules (for testing)
@@ -21,7 +28,7 @@
   if (window.TwiinAddons) return;
 
   // Bump this after every change, so browsers fetch the new module files.
-  var VERSION = '2026-12-03.9';
+  var VERSION = '2026-12-07.1';
 
   // Base URL = the folder this loader is served from. No host is hard-coded.
   var me = document.currentScript ||
@@ -50,22 +57,17 @@
    * settings: passed to modules through TwiinAddons.settings('<module>').
    */
   var SITES = {
+    // feedback: only active when the Scroll site sets its collector id (see REQUIRED_SETTINGS).
     consultatie: {
-      modules: [
-        // 'feedback'   // off between consultation rounds; uncomment to switch it on
-      ],
-      settings: {
-        feedback: { collectorId: '43cf9a4d' }
-      }
+      modules: ['feedback'],
+      settings: {}
     },
 
     ontwikkelsupplement: {
       modules: ['feedback',
         'https://register.twiin.nl/inject.js'   // register widget, runs only on its own page
       ],
-      settings: {
-        feedback: { collectorId: '46197cfc' }
-      }
+      settings: {}
     },
 
     afsprakenstelsel: {
@@ -116,6 +118,15 @@
     'versions':          ['css', 'js']
   };
 
+  /*
+   * Modules that are skipped unless these settings are present (from SITES or from the
+   * Scroll site's TwiinAddonsConfig). Feedback stays off until a site gives its collector id,
+   * so it is switched on and off in Scroll Sites itself.
+   */
+  var REQUIRED_SETTINGS = {
+    'feedback': ['collectorId']
+  };
+
   var params = new URLSearchParams(location.search);
   var debug = params.has('addons-debug');
   function log() { if (debug) console.log.apply(console, ['[twiin-addons]'].concat([].slice.call(arguments))); }
@@ -138,25 +149,45 @@
   var site = match ? SITES[siteKey] : null;
   log('host', location.hostname, '-> site', siteKey || '(none)', match ? '(' + match.how + ')' : '');
 
+  // Site-local configuration from the Scroll site's snippet (optional).
+  var local = window.TwiinAddonsConfig || {};
+  var localSettings = local.settings || {};
+
+  // Settings for one module: SITES first, then the Scroll site's own values on top.
+  function settingsFor(module) {
+    var merged = {};
+    var a = (site && site.settings && site.settings[module]) || {};
+    var b = localSettings[module] || {};
+    Object.keys(a).forEach(function (k) { merged[k] = a[k]; });
+    Object.keys(b).forEach(function (k) { merged[k] = b[k]; });
+    return merged;
+  }
+
   window.TwiinAddons = {
     version: VERSION,
     base: BASE,
     site: siteKey,
     matchedBy: match ? match.how : null,   // 'exact' | 'prefix' | 'fallback' | 'url'
-    settings: function (module) {
-      return (site && site.settings && site.settings[module]) || {};
-    }
+    settings: settingsFor,
+    log: log
   };
 
   if (params.has('disable-addons')) { log('disabled by URL'); return; }
   if (!site) { log('no configuration for host', location.hostname); return; }
 
-  var modules = COMMON_MODULES.filter(function (m) {
-    return !(site.without && site.without.indexOf(m) >= 0);
-  }).concat(site.modules || []);
+  var without = (site.without || []).concat(local.without || []);
+  var modules = COMMON_MODULES.concat(site.modules || [], local.modules || [])
+    .filter(function (m, i, all) { return all.indexOf(m) === i; })        // no duplicates
+    .filter(function (m) { return without.indexOf(m) < 0; });
   if (params.get('addons')) {
     modules = params.get('addons').split(',').map(function (s) { return s.trim(); });
   }
+  modules = modules.filter(function (m) {
+    var missing = (REQUIRED_SETTINGS[m] || []).filter(function (k) { return !settingsFor(m)[k]; });
+    if (missing.length) log('skip', m, '- not set by this site:', missing.join(', '));
+    return !missing.length;
+  });
+  if (window.TwiinAddonsConfig) log('site-local config from Scroll Sites:', JSON.stringify(local));
 
   function addCss(href) {
     var l = document.createElement('link');

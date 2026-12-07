@@ -5,19 +5,22 @@
  * Scroll Sites rendert de Confluence Status-macro als:
  *   <span class="status" data-component="status" data-color="grey">Label</span>
  *
- * tags.js zoekt spans op tekst, zet data-tag en past de juiste achtergrond-
- * en tekstkleur inline toe. Deze CSS bepaalt alleen de vorm.
+ * Snel (CSS, via all.css vóór de eerste weergave): elke Status-macro krijgt
+ * direct de pilvorm en een kleur uit ons palet, op basis van de kleur die de
+ * auteur in Confluence koos (data-color). Dat klopt meestal al met de labelkleur.
+ * Daarna (JS, na het laden van de pagina): tags.js zoekt spans op tekst, zet
+ * data-tag en past de exacte labelkleur inline toe.
+ * Tip: kies in Confluence dezelfde kleur als in tags.js, dan verspringt er niets.
  *
- *  span[data-component="status"][data-tag]
- *    — Status-macro's die door het JS zijn herkend. Niet-herkende spans
- *      (bv. gewone "On track"-macro's) blijven onaangetast.
+ *  span[data-component="status"]
+ *    — alle Status-macro's: pilvorm, kleur via data-color (later exact via JS).
  *
  *  .tag
  *    — losse <span class="tag"> in HTML-macro's, templates of widgets (register).
  *      Een .tag met een niet-bekend label krijgt het neutrale grijs hieronder.
  */
 
-span[data-component="status"][data-tag],
+span[data-component="status"],
 .tag {
   display: inline-block;
   padding: 2px 10px;
@@ -34,6 +37,27 @@ span[data-component="status"][data-tag],
   text-decoration: none;
 }
 
+/*
+ * Early colours for Status macros, before tags.js runs: Confluence's colour choice
+ * (data-color) mapped to our palette. The theme colours these tags through
+ * --background-color / --foreground-color; we set those variables.
+ * tags.js then sets the exact colour per label as an inline style.
+ */
+span[data-component="status"] {
+  background: var(--background-color);
+  color: var(--foreground-color);
+}
+html [data-component="status"]                       { --background-color: #DFE1E6; --foreground-color: #42526E; } /* neutral -> Grey */
+html [data-component="status"][data-color="blue"]    { --background-color: #DEEBFF; --foreground-color: #0052CC; }
+html [data-component="status"][data-color="teal"]    { --background-color: #E6FCFF; --foreground-color: #505F79; }
+html [data-component="status"][data-color="green"]   { --background-color: #E3FCEF; --foreground-color: #006644; }
+html [data-component="status"][data-color="lime"]    { --background-color: #B3DF72; --foreground-color: #172B4D; }
+html [data-component="status"][data-color="yellow"]  { --background-color: #FFFAE6; --foreground-color: #974F0C; }
+html [data-component="status"][data-color="orange"]  { --background-color: #FCA700; --foreground-color: #172B4D; }
+html [data-component="status"][data-color="red"]     { --background-color: #FFEBE6; --foreground-color: #DE350B; }
+html [data-component="status"][data-color="magenta"] { --background-color: #F797D2; --foreground-color: #FFFFFF; } /* -> Pink */
+html [data-component="status"][data-color="purple"]  { --background-color: #EAE6FF; --foreground-color: #403294; }
+
 /* Neutral colour for a .tag whose label is not in tags.js (listed ones get inline colours) */
 .tag {
   background: #DFE1E6;
@@ -42,14 +66,14 @@ span[data-component="status"][data-tag],
 }
 
 /* Square corners for sites with settings.tags.shape = 'square' */
-html[data-tag-shape="square"] span[data-component="status"][data-tag],
+html[data-tag-shape="square"] span[data-component="status"],
 html[data-tag-shape="square"] .tag {
   border-radius: 3px;
 }
 
 /* ── Print ── */
 @media print {
-  span[data-component="status"][data-tag] {
+  span[data-component="status"] {
     border: 1px solid currentColor !important;
     background-color: transparent !important;
     -webkit-print-color-adjust: exact;

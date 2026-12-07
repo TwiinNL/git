@@ -1,8 +1,9 @@
 /*
  * Module: feedback  ("Feedback indienen" button -> Jira issue collector)
  * Loaded by loader.js on the sites that list 'feedback'.
- * The Jira collector id comes from loader.js: SITES.<site>.settings.feedback.collectorId
- * (consultatie 43cf9a4d, ontwikkelsupplement 46197cfc).
+ * The Jira collector id is set per Scroll site in its snippet:
+ *   window.TwiinAddonsConfig = { settings: { feedback: { collectorId: '...' } } }
+ * Without it the loader doesn't load this module at all.
  * Styles: modules/feedback.css (button and panel).
  */
 (function () {
@@ -11,10 +12,7 @@
   window.__twiinFeedback = true;
 
   var FEEDBACK = (window.TwiinAddons && window.TwiinAddons.settings('feedback')) || {};
-  if (!FEEDBACK.collectorId) {
-    console.warn('[twiin-addons] feedback: no collectorId for this site');
-    return;
-  }
+  if (!FEEDBACK.collectorId) return; // loaded without a collector id (e.g. ?addons=feedback): stay off
 
   function start() {
     // ── Feedback-injectie (from the former Scroll Sites Custom JS; the collector

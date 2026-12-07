@@ -6,9 +6,14 @@
  * which loads this file. This file decides, per site, which modules to load.
  *
  * Add a module:   put modules/<name>.js and/or modules/<name>.css next to this file,
- *                 add it to MODULE_FILES, and to COMMON_MODULES (all sites) or to
+ *                 add it to MODULE_FILES (and a CSS file to all.css), and to COMMON_MODULES (all sites) or to
  *                 the sites that need it in SITES below.
  * Change a site:  edit its entry in SITES. No change in Scroll Sites is needed.
+ *
+ * Early CSS: each Scroll site's Custom CSS field holds one line,
+ *   @import url("https://git.twiin.nl/site-addons/all.css");
+ * so all module styles apply before the page is first drawn. When that import is
+ * present, this loader doesn't add the module CSS again (only the JS).
  *
  * Site-local settings: the snippet in a Scroll site can define
  *   window.TwiinAddonsConfig = { settings: {...}, modules: [...], without: [...] }
@@ -28,7 +33,7 @@
   if (window.TwiinAddons) return;
 
   // Bump this after every change, so browsers fetch the new module files.
-  var VERSION = '2026-12-07.1';
+  var VERSION = '2026-12-07.2';
 
   // Base URL = the folder this loader is served from. No host is hard-coded.
   var me = document.currentScript ||
@@ -189,6 +194,31 @@
   });
   if (window.TwiinAddonsConfig) log('site-local config from Scroll Sites:', JSON.stringify(local));
 
+  // Is all.css already imported via the Scroll site's Custom CSS field?
+  function cssBundleImported() {
+    function scan(sheet, depth) {
+      if (!sheet || depth > 3) return false;
+      if (sheet.href && sheet.href.indexOf('/site-addons/all.css') >= 0) return true;
+      var rules;
+      try { rules = sheet.cssRules; } catch (e) { return false; } // other origin: can't read
+      for (var i = 0; rules && i < rules.length; i++) {
+        var r = rules[i];
+        if (r.type !== 3) break;                                  // @import rules come first
+        if (r.href && r.href.indexOf('site-addons/all.css') >= 0) return true;
+        if (scan(r.styleSheet, depth + 1)) return true;
+      }
+      return false;
+    }
+    var sheets = document.styleSheets || [];
+    for (var i = 0; i < sheets.length; i++) {
+      if (scan(sheets[i], 0)) return true;
+    }
+    return false;
+  }
+  var cssEarly = cssBundleImported();
+  log(cssEarly ? 'css: all.css already imported by the Scroll site, module CSS not added'
+               : 'css: no all.css import found, adding module CSS');
+
   function addCss(href) {
     var l = document.createElement('link');
     l.rel = 'stylesheet';
@@ -212,7 +242,7 @@
     var files = MODULE_FILES[name];
     if (!files) { console.warn('[twiin-addons] unknown module', name); return; }
     var q = '?v=' + encodeURIComponent(VERSION);
-    if (files.indexOf('css') >= 0) addCss(BASE + 'modules/' + name + '.css' + q);
+    if (files.indexOf('css') >= 0 && !cssEarly) addCss(BASE + 'modules/' + name + '.css' + q);
     if (files.indexOf('js') >= 0) addJs(BASE + 'modules/' + name + '.js' + q);
   });
 })();

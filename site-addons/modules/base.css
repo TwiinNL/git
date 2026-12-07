@@ -16,8 +16,9 @@ ai-actions {
  * empty and hidden. That leaves an empty 280px column on the right and cuts off
  * wide tables. Without TOC items the content gets the full width.
  * Exception: the register (nav.toc[data-twiin]) uses that column for its filters.
- */
+
 .article-page .main-content:has(.toc):not(:has(.toc theme-toc > *)):not(:has(.toc[data-twiin])) {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "toolbar" "content";
 }
+ */

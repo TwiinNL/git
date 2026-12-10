@@ -36,7 +36,7 @@
   window.__twiinAddonsLoader = true;
 
   // Bump this after every change, so browsers fetch the new module files.
-  var VERSION = '2026-12-10.1';
+  var VERSION = '2026-12-10.2';
 
   // Base URL = the folder this loader is served from. No host is hard-coded.
   var me = document.currentScript ||
@@ -102,6 +102,33 @@
       }
     },
 
+    // twiin-inzage.scroll.site (semi-internal, token-protected): afsprakenstelsel setup
+    // with its own version list, to try out the version shift (2.0.0 normatief).
+    inzage: {
+      modules: ['info-button', 'versions'],
+      settings: {
+        // tags: { shape: 'square' },   // optional: square badges instead of round pills
+        versions: {
+          deprecatedPrefix: '/uitgefaseerd',
+          currentUrl: 'https://twiin-inzage.scroll.site/normatief',
+          categories: {
+            normatief: [
+              { title: 'Twiin Afsprakenstelsel 2.0.0', href: '/normatief/ta200' },
+              { title: 'Twiin Afsprakenstelsel 1.5.0', href: '/normatief/ta150' }
+            ],
+            uitgefaseerd: [
+              { title: 'Twiin Afsprakenstelsel 1.4.1', href: '/uitgefaseerd/ta141' },
+              { title: 'Twiin Afsprakenstelsel 1.4.0', href: '/uitgefaseerd/ta140' },
+              { title: 'Twiin Afsprakenstelsel 1.3.1', href: '/uitgefaseerd/ta131' },
+              { title: 'Twiin Afsprakenstelsel 1.3.0', href: '/uitgefaseerd/ta130' },
+              { title: 'Twiin Afsprakenstelsel 1.2.1', href: '/uitgefaseerd/ta121' },
+              { title: 'Twiin Afsprakenstelsel 1.2.0', href: '/uitgefaseerd/ta120' }
+            ]
+          }
+        }
+      }
+    },
+
     // Every other address: internal, test and preview versions.
     'default': {
       modules: ['info-button'],
@@ -122,7 +149,7 @@
    * a key in SITES. Use this for extra sites, such as the token-protected Scroll sites.
    */
   var ALIASES = {
-    'twiin-inzage': 'afsprakenstelsel',   // semi-internal, same setup as afsprakenstelsel
+    'twiin-inzage': 'inzage',             // semi-internal, own version list (see SITES.inzage)
     'twiin-playground': 'default'         // semi-internal test site, base setup
   };
 

@@ -16,7 +16,8 @@
  * present, this loader doesn't add the module CSS again (only the JS).
  *
  * Site-local settings: the snippet in a Scroll site can define
- *   window.TwiinAddonsConfig = { settings: {...}, modules: [...], without: [...] }
+ *   window.TwiinAddonsConfig = { site: '...', settings: {...}, modules: [...], without: [...] }
+ * site (optional) picks a configuration from SITES regardless of the host name.
  * before it loads this file. Its settings are merged over the ones in SITES (per
  * module, key by key), its modules are added and its 'without' modules left out.
  * Values that belong to one site and shouldn't live in this repo, such as the
@@ -35,7 +36,7 @@
   window.__twiinAddonsLoader = true;
 
   // Bump this after every change, so browsers fetch the new module files.
-  var VERSION = '2026-12-07.4';
+  var VERSION = '2026-12-10.1';
 
   // Base URL = the folder this loader is served from. No host is hard-coded.
   var me = document.currentScript ||
@@ -115,6 +116,16 @@
    */
   var FALLBACK_SITE = 'default';
 
+  /*
+   * Other host names that use one of the configurations above. The key is the first
+   * part of the host name (twiin-inzage.scroll.site -> 'twiin-inzage'); the value is
+   * a key in SITES. Use this for extra sites, such as the token-protected Scroll sites.
+   */
+  var ALIASES = {
+    'twiin-inzage': 'afsprakenstelsel',   // semi-internal, same setup as afsprakenstelsel
+    'twiin-playground': 'default'         // semi-internal test site, base setup
+  };
+
   // Which files exist per module. Avoids requests for files that are not there.
   var MODULE_FILES = {
     'base':              ['css'],
@@ -139,8 +150,10 @@
   function log() { if (debug) console.log.apply(console, ['[twiin-addons]'].concat([].slice.call(arguments))); }
 
   // Pick the site configuration: URL override, exact match, prefix match, fallback.
+  // Order: ?addons-site= in the URL, site: in the Scroll snippet, alias, exact, prefix, fallback.
   function findSite(host) {
     var first = host.split('.')[0];
+    if (ALIASES[first] && SITES[ALIASES[first]]) return { key: ALIASES[first], how: 'alias ' + first };
     if (SITES[first]) return { key: first, how: 'exact' };
     var keys = Object.keys(SITES);
     for (var i = 0; i < keys.length; i++) {
@@ -150,15 +163,17 @@
     if (FALLBACK_SITE && SITES[FALLBACK_SITE]) return { key: FALLBACK_SITE, how: 'fallback' };
     return null;
   }
-  var forced = params.get('addons-site');
-  var match = forced && SITES[forced] ? { key: forced, how: 'url' } : findSite(location.hostname);
-  var siteKey = match ? match.key : '';
-  var site = match ? SITES[siteKey] : null;
-  log('host', location.hostname, '-> site', siteKey || '(none)', match ? '(' + match.how + ')' : '');
-
   // Site-local configuration from the Scroll site's snippet (optional).
   var local = window.TwiinAddonsConfig || {};
   var localSettings = local.settings || {};
+
+  var forced = params.get('addons-site');
+  var match = forced && SITES[forced] ? { key: forced, how: 'url' }
+            : local.site && SITES[local.site] ? { key: local.site, how: 'snippet' }
+            : findSite(location.hostname);
+  var siteKey = match ? match.key : '';
+  var site = match ? SITES[siteKey] : null;
+  log('host', location.hostname, '-> site', siteKey || '(none)', match ? '(' + match.how + ')' : '');
 
   // Settings for one module: SITES first, then the Scroll site's own values on top.
   function settingsFor(module) {

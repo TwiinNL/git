@@ -1,0 +1,23 @@
+/*
+ * Module: version-picker - styles
+ * Builds on Scroll's own picker; the theme marks hover and keyboard focus with
+ * [data-highlighted] and the current version with [selected].
+ */
+
+/* Line between normatief and the other categories */
+theme-listbox .twiin-vp-sep {
+  height: 0;
+  margin: 4px 8px;
+  border-top: 1px solid var(--K15t-border-neutral, #dfe1e6);
+}
+
+/* Normatief: Twiin orange on hover and keyboard focus */
+theme-option.twiin-vp-normatief[data-highlighted] {
+  background-color: #ff8c02;
+  color: #1a3b5d;
+}
+
+/* Uitgefaseerd (and other categories below the line): grey */
+theme-option.twiin-vp-below {
+  color: var(--K15t-foreground-subtle, #6b778c);
+}

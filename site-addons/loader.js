@@ -79,7 +79,7 @@
     },
 
     afsprakenstelsel: {
-      modules: ['info-button', 'versions'],
+      modules: ['info-button', 'versions', 'version-picker'],
       settings: {
         // tags: { shape: 'square' },   // optional: square badges instead of round pills
         versions: {

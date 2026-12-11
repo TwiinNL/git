@@ -36,7 +36,7 @@
   window.__twiinAddonsLoader = true;
 
   // Bump this after every change, so browsers fetch the new module files.
-  var VERSION = '2026-12-11.1';
+  var VERSION = '2026-12-11.3';
 
   // Base URL = the folder this loader is served from. No host is hard-coded.
   var me = document.currentScript ||
@@ -79,7 +79,7 @@
     },
 
     afsprakenstelsel: {
-      modules: ['info-button', 'versions'],
+      modules: ['info-button', 'versions', 'version-picker'],
       settings: {
         // tags: { shape: 'square' },   // optional: square badges instead of round pills
         versions: {
@@ -105,7 +105,7 @@
     // twiin-inzage.scroll.site (semi-internal, token-protected): afsprakenstelsel setup
     // with its own version list, to try out the version shift (2.0.0 normatief).
     inzage: {
-      modules: ['info-button', 'versions'],
+      modules: ['info-button', 'versions', 'version-picker'],
       settings: {
         // tags: { shape: 'square' },   // optional: square badges instead of round pills
         versions: {
@@ -160,7 +160,8 @@
     'tags':              ['css', 'js'],
     'feedback':          ['css', 'js'],
     'info-button':       ['css', 'js'],
-    'versions':          ['css', 'js']
+    'versions':          ['css', 'js'],
+    'version-picker':    ['css', 'js']
   };
 
   /*

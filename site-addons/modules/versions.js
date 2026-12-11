@@ -77,13 +77,29 @@
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
-  function findSectionByHeading(heading) {
-    var sections = document.querySelectorAll('section.spaces');
-    for (var i = 0; i < sections.length; i++) {
-      var h2 = sections[i].querySelector('h2');
-      if (h2 && h2.textContent.trim() === heading) return sections[i];
+  /*
+   * Find a category block on the home page. Scroll renders a block as
+   *   <section class="spaces"><h2>Normatief</h2><ul class="items tiles">...</ul></section>
+   * but sometimes splits it: the heading in one section and the list in a separate
+   * section that only refers to it with aria-labelledby. Both layouts are handled.
+   */
+  function findCategory(heading) {
+    var headings = document.querySelectorAll('section.spaces h2');
+    for (var i = 0; i < headings.length; i++) {
+      var h2 = headings[i];
+      if (h2.textContent.trim() !== heading) continue;
+      var section = h2.closest('section.spaces');
+      var list = section.querySelector('ul.items.tiles') ||
+                 (h2.id && document.querySelector('ul.items.tiles[aria-labelledby="' + h2.id + '"]')) || null;
+      return { section: section, h2: h2, list: list, listSection: list ? list.closest('section.spaces') : null };
     }
     return null;
+  }
+
+  // Remove a category block (heading section and, if separate, its list section).
+  function removeCategory(cat) {
+    if (cat.listSection && cat.listSection !== cat.section) cat.listSection.remove();
+    cat.section.remove();
   }
 
   function fillTiles(tilesList, templateTile, versions) {
@@ -99,32 +115,51 @@
     });
   }
 
+  // A complete block: one section with heading and tile list, built from the Normatief block.
+  function buildSection(modelSection, modelH2, heading, id, templateTile, versions) {
+    var section = document.createElement('section');
+    section.className = modelSection.className;
+    var h2 = modelH2.cloneNode(false);
+    h2.id = id;
+    h2.textContent = heading;
+    var list = document.createElement('ul');
+    list.className = 'items tiles';
+    list.setAttribute('aria-labelledby', id);
+    fillTiles(list, templateTile, versions);
+    section.appendChild(h2);
+    section.appendChild(list);
+    return section;
+  }
+
   function injectVersionSections() {
     if (document.getElementById(INJECTED_ID)) return;
-    var normatief = findSectionByHeading('Normatief');
-    if (!normatief) return; // not the home page
+    var normatief = findCategory('Normatief');
+    if (!normatief || !normatief.list) return; // not the home page
+    var normTile = normatief.list.querySelector('li');
+    if (!normTile) return;
+    normTile = normTile.cloneNode(true);
 
-    var tilesList = normatief.querySelector('ul.items.tiles');
-    var templateTile = tilesList && tilesList.querySelector('li');
-    if (!tilesList || !templateTile) return;
-    templateTile = templateTile.cloneNode(true);
+    // Normatief: rebuild as one section in place of the existing block.
+    var normSection = buildSection(normatief.section, normatief.h2, 'Normatief', normatief.h2.id || 'twiin-versions-normatief',
+                                   normTile, CATEGORIES.normatief || []);
+    normatief.section.parentNode.insertBefore(normSection, normatief.section);
+    if (CATEGORIES.normatief) {
+      removeCategory(normatief);
+    } else {
+      normSection.remove();          // no list configured: leave the theme's block as it is
+      normSection = normatief.listSection || normatief.section;
+    }
 
-    if (CATEGORIES.normatief) fillTiles(tilesList, templateTile, CATEGORIES.normatief);
-
-    var insertAfter = normatief;
+    var insertAfter = normSection;
     Object.keys(CATEGORIES).forEach(function (key) {
       if (key === 'normatief') return;
       var heading = capitalise(key);
-      var existing = findSectionByHeading(heading);
-      // Clone the existing section if there is one (keeps its icon), else the Normatief section.
-      var section = (existing || normatief).cloneNode(true);
-      if (existing) existing.remove();
-
-      section.querySelector('h2').textContent = heading;
-      var list = section.querySelector('ul.items.tiles');
-      var tpl = (list && list.querySelector('li')) || templateTile;
-      if (list) fillTiles(list, tpl.cloneNode(true), CATEGORIES[key]);
-
+      var existing = findCategory(heading);
+      // Use the category's own tile as template if there is one (keeps its cover image).
+      var tpl = (existing && existing.list && existing.list.querySelector('li')) || normTile;
+      var id = (existing && existing.h2.id) || 'twiin-versions-' + key;
+      var section = buildSection(normatief.section, normatief.h2, heading, id, tpl.cloneNode(true), CATEGORIES[key]);
+      if (existing) removeCategory(existing);
       insertAfter.insertAdjacentElement('afterend', section);
       insertAfter = section;
     });

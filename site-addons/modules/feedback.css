@@ -25,7 +25,8 @@
 #myCustomTrigger:hover  { background: #ef4864; }
 #myCustomTrigger:active { transform: translateY(1px); }
 #myCustomTrigger:disabled {
-  background: #bbb !important;
+  background: var(--K15t-background-neutral-hovered, #e2e5eb) !important;
+  color: var(--K15t-foreground-subtle, #5d6b8f) !important;
   cursor: not-allowed !important;
   transform: none !important;
   box-shadow: none !important;
@@ -34,8 +35,27 @@
   #myCustomTrigger { bottom: 16px; right: 16px; padding: 10px 16px; font-size: 15px; }
 }
 
-/* ── Feedback-paneel (was inline in the JS as #jic-inline-style) ── */
+/* ── Feedback-paneel ──
+ * Colours come from the Scroll theme's tokens (--K15t-*), which switch with the
+ * light/dark mode (html[data-color-scheme]), also when the mode changes on an open page.
+ * The hex values after the comma are only fallbacks outside Scroll Sites.
+ */
 #jic-panel {
+  --jic-bg: var(--K15t-surface-overlay, #fff);
+  --jic-fg: var(--K15t-foreground, #172b4d);
+  --jic-muted: var(--K15t-foreground-subtle, #5d6b8f);
+  --jic-soft: var(--K15t-background-neutral, #f4f6f8);
+  --jic-soft-hover: var(--K15t-background-neutral-hovered, #e2e5eb);
+  --jic-border: var(--K15t-border-input, #c7d1db);
+  --jic-line: var(--K15t-border-neutral-strong, #e3e7ec);
+  --jic-input-bg: var(--K15t-background-input, #fff);
+  --jic-primary-bg: var(--K15t-background-brand-strong, #1a3b5d);
+  --jic-primary-fg: var(--K15t-foreground-on-strong, #fff);
+  --jic-head-bg: #1a3b5d;
+  --jic-head-fg: #fff;
+  --jic-link: #1a3b5d;
+  --jic-danger: #d04437;
+  color-scheme: light;
   position: fixed;
   right: 24px;
   bottom: 88px;
@@ -43,7 +63,9 @@
   max-width: calc(100vw - 32px);
   max-height: 80vh;
   overflow: hidden;
-  background: #fff;
+  background: var(--jic-bg);
+  color: var(--jic-fg);
+  border: 1px solid var(--jic-line);
   border-radius: 6px;
   display: flex;
   flex-direction: column;
@@ -52,6 +74,15 @@
   font-family: inherit;
   font-size: 14px;
 }
+/* Dark mode: readable link and error colours, dark form controls */
+:root[data-color-scheme="dark"] #jic-panel {
+  --jic-soft: var(--K15t-surface-raised, #1f2329);          /* darker than the panel: boxes stay visible */
+  --jic-soft-hover: var(--K15t-background-neutral-hovered, #3e434d);
+  --jic-link: #9db8d6;
+  --jic-danger: #ff8f84;
+  color-scheme: dark;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+}
 #jic-panel.jic-half-height {
   height: 35vh;
 }
@@ -59,8 +90,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #1a3b5d;
-  color: #fff;
+  background: var(--jic-head-bg);
+  color: var(--jic-head-fg);
   padding: 12px 16px;
   border-radius: 6px 6px 0 0;
   font-weight: 600;
@@ -75,7 +106,7 @@
 #jic-ph-resize {
   background: none;
   border: none;
-  color: #fff;
+  color: var(--jic-head-fg);
   cursor: pointer;
   line-height: 1;
   padding: 4px;
@@ -86,7 +117,7 @@
 }
 #jic-ph-close:focus-visible,
 #jic-ph-resize:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--jic-head-fg);
   outline-offset: 1px;
 }
 #jic-ph-close:hover,
@@ -107,21 +138,25 @@
   flex-wrap: wrap;
 }
 .jic-btns button {
-  border: 1px solid #c7d1db;
-  background: #f4f6f8;
+  border: 1px solid var(--jic-border);
+  background: var(--jic-soft);
+  color: var(--jic-fg);
   border-radius: 4px;
   padding: 6px 10px;
   font-size: 13px;
   cursor: pointer;
 }
+.jic-btns button:hover {
+  background: var(--jic-soft-hover);
+}
 .jic-btns button.active {
-  background: #1a3b5d;
-  color: #fff;
-  border-color: #1a3b5d;
+  background: var(--jic-primary-bg);
+  color: var(--jic-primary-fg);
+  border-color: var(--jic-primary-bg);
 }
 .jic-link {
   font-size: 13px;
-  color: #1a3b5d;
+  color: var(--jic-link);
   text-decoration: none;
   cursor: pointer;
 }
@@ -130,14 +165,14 @@
 }
 #jic-sel-display {
   font-size: 12px;
-  color: #333;
-  background: #f4f6f8;
+  color: var(--jic-fg);
+  background: var(--jic-soft);
   border-radius: 4px;
   padding: 6px 8px;
   margin-bottom: 10px;
 }
 #jic-sel-display.empty {
-  color: #8a94a0;
+  color: var(--jic-muted);
   font-style: italic;
 }
 .jic-field {
@@ -150,18 +185,25 @@
   font-size: 13px;
 }
 .jic-req {
-  color: #d04437;
+  color: var(--jic-danger);
 }
 .jic-field input[type="text"],
 .jic-field input[type="email"],
 .jic-field textarea {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #c7d1db;
+  border: 1px solid var(--jic-border);
   border-radius: 4px;
   padding: 6px 8px;
   font-family: inherit;
   font-size: 13px;
+  background: var(--jic-input-bg);
+  color: var(--jic-fg);
+}
+.jic-field input::placeholder,
+.jic-field textarea::placeholder {
+  color: var(--jic-muted);
+  opacity: 1;
 }
 #jic-f-description {
   resize: vertical;
@@ -188,7 +230,7 @@
   gap: 6px;
   font-size: 13px;
   font-weight: 400;
-  color: #333;
+  color: var(--jic-fg);
   cursor: pointer;
 }
 .jic-checkbox-label input[type="checkbox"] {
@@ -199,7 +241,7 @@
   cursor: pointer;
 }
 .jic-error {
-  color: #d04437;
+  color: var(--jic-danger);
   font-size: 12px;
   margin-top: 4px;
 }
@@ -208,7 +250,7 @@
   justify-content: flex-end;
   gap: 8px;
   padding: 12px 16px;
-  border-top: 1px solid #e3e7ec;
+  border-top: 1px solid var(--jic-line);
   flex-shrink: 0;
 }
 #jic-footer button {
@@ -219,12 +261,16 @@
   border: 1px solid transparent;
 }
 #jic-btn-skip {
-  background: #f4f6f8;
-  border-color: #c7d1db;
+  background: var(--jic-soft);
+  border-color: var(--jic-border);
+  color: var(--jic-fg);
+}
+#jic-btn-skip:hover {
+  background: var(--jic-soft-hover);
 }
 #jic-btn-open {
-  background: #1a3b5d;
-  color: #fff;
+  background: var(--jic-primary-bg);
+  color: var(--jic-primary-fg);
 }
 #jic-btn-open[disabled] {
   opacity: 0.6;
@@ -257,12 +303,12 @@ video.jic-sel {
 }
 .jic-counter {
   font-size: 11px;
-  color: #8a94a0;
+  color: var(--jic-muted);
   text-align: right;
   margin-top: 2px;
 }
 .jic-counter.jic-counter-full {
-  color: #d04437;
+  color: var(--jic-danger);
 }
 body.jic-picking,
 body.jic-picking * {

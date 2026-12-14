@@ -4,10 +4,15 @@
  *    section per other category (e.g. "Uitgefaseerd") from the list in the settings.
  * 2. Deprecated releases: on pages under deprecatedPrefix, shows a warning banner
  *    and sets class "is-uitgefaseerd" on <html> (dims the page, see versions.css).
+ * 3. Previous normative release (voorlaatste): on pages under previousPrefix, shows
+ *    a banner pointing to the current version. The page is not dimmed.
  *
  * Settings (loader.js SITES.<site>.settings.versions):
  *   deprecatedPrefix: path prefix of deprecated releases, e.g. '/uitgefaseerd'
- *   currentUrl:       link to the current normative version, shown in the banner
+ *   previousPrefix:   path of the previous normative release, e.g. '/normatief/ta150'
+ *                     (optional; leave out or comment out to switch the banner off)
+ *   previousAppearance: banner style for the previous release: 'info' (default) or 'warning'
+ *   currentUrl:       link to the current normative version, shown in both banners
  *   categories:       { '<category>': [ { title, href }, ... ], ... }
  *                     'normatief' fills the existing Normatief section; every other
  *                     category becomes a section after it, in this order, titled
@@ -20,10 +25,13 @@
 
   var cfg = (window.TwiinAddons && window.TwiinAddons.settings('versions')) || {};
   var DEPRECATED_PREFIX = cfg.deprecatedPrefix || '/uitgefaseerd';
+  var PREVIOUS_PREFIX = cfg.previousPrefix || '';
+  var PREVIOUS_APPEARANCE = cfg.previousAppearance || 'info';
   var CURRENT_URL = cfg.currentUrl || '';
   var CATEGORIES = cfg.categories || {};
 
   var BANNER_ID = 'uitgefaseerd-announcement-banner';
+  var PREVIOUS_BANNER_ID = 'voorlaatste-announcement-banner';
   var INJECTED_ID = 'ta-versions-injected';
 
   // ── Deprecated releases ────────────────────────────────────────────
@@ -36,18 +44,27 @@
     document.documentElement.classList.toggle('is-uitgefaseerd', isDeprecatedPath());
   }
 
-  function createBanner() {
+  // Is the page under this path? Whole path segments only: '/normatief/ta150' does not
+  // match '/normatief/ta1500'.
+  function under(prefix) {
+    if (!prefix) return false;
+    var base = prefix.replace(/\/+$/, '');
+    var path = location.pathname.replace(/\/+$/, '');
+    return path === base || path.indexOf(base + '/') === 0;
+  }
+
+  function createBanner(id, appearance, intro) {
     var banner = document.createElement('theme-announcement-banner');
-    banner.id = BANNER_ID;
+    banner.id = id;
     banner.className = 'notice';
     banner.setAttribute('data-component', 'announcement-banner');
-    banner.setAttribute('data-appearance', 'warning');
+    banner.setAttribute('data-appearance', appearance);
     banner.setAttribute('role', 'region');
     banner.setAttribute('aria-label', 'Announcement');
 
     var message = document.createElement('div');
     message.className = 'notice-message';
-    message.appendChild(document.createTextNode('Deze release is uitgefaseerd. '));
+    message.appendChild(document.createTextNode(intro + ' '));
     if (CURRENT_URL) {
       message.appendChild(document.createTextNode('De actuele normatieve versie is te vinden via '));
       var a = document.createElement('a');
@@ -62,13 +79,20 @@
     return banner;
   }
 
-  function syncBanner() {
-    var existing = document.getElementById(BANNER_ID);
-    if (isDeprecatedPath()) {
-      if (!existing) document.body.insertBefore(createBanner(), document.body.firstChild);
+  // Show a banner while show is true, remove it otherwise.
+  function syncOne(id, show, appearance, intro) {
+    var existing = document.getElementById(id);
+    if (show) {
+      if (!existing) document.body.insertBefore(createBanner(id, appearance, intro), document.body.firstChild);
     } else if (existing) {
       existing.remove();
     }
+  }
+
+  function syncBanner() {
+    syncOne(BANNER_ID, isDeprecatedPath(), 'warning', 'Deze release is uitgefaseerd.');
+    syncOne(PREVIOUS_BANNER_ID, under(PREVIOUS_PREFIX), PREVIOUS_APPEARANCE,
+            'Dit is de voorlaatste versie van het Twiin Afsprakenstelsel.');
   }
 
   // ── Version tiles ──────────────────────────────────────────────────

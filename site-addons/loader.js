@@ -85,6 +85,7 @@
         versions: {
           deprecatedPrefix: '/uitgefaseerd',
           previousPrefix: '/normatief/ta150',   // voorlaatste release: banner, no fade (comment out = off)
+          // previousAppearance: 'info',        // optional: blue info banner instead of orange warning
           currentUrl: 'https://afsprakenstelsel.twiin.nl/normatief',
           categories: {
             normatief: [

@@ -11,7 +11,7 @@
  *   deprecatedPrefix: path prefix of deprecated releases, e.g. '/uitgefaseerd'
  *   previousPrefix:   path of the previous normative release, e.g. '/normatief/ta150'
  *                     (optional; leave out or comment out to switch the banner off)
- *   previousAppearance: banner style for the previous release: 'info' (default) or 'warning'
+ *   previousAppearance: banner style for the previous release: 'warning' (default) or 'info'
  *   currentUrl:       link to the current normative version, shown in both banners
  *   categories:       { '<category>': [ { title, href }, ... ], ... }
  *                     'normatief' fills the existing Normatief section; every other
@@ -26,7 +26,7 @@
   var cfg = (window.TwiinAddons && window.TwiinAddons.settings('versions')) || {};
   var DEPRECATED_PREFIX = cfg.deprecatedPrefix || '/uitgefaseerd';
   var PREVIOUS_PREFIX = cfg.previousPrefix || '';
-  var PREVIOUS_APPEARANCE = cfg.previousAppearance || 'info';
+  var PREVIOUS_APPEARANCE = cfg.previousAppearance || 'warning';
   var CURRENT_URL = cfg.currentUrl || '';
   var CATEGORIES = cfg.categories || {};
 

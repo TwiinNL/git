@@ -84,6 +84,7 @@
         // tags: { shape: 'square' },   // optional: square badges instead of round pills
         versions: {
           deprecatedPrefix: '/uitgefaseerd',
+          previousPrefix: '/normatief/ta150',   // voorlaatste release: banner, no fade (comment out = off)
           currentUrl: 'https://afsprakenstelsel.twiin.nl/normatief',
           categories: {
             normatief: [

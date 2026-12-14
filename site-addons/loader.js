@@ -79,7 +79,7 @@
     },
 
     afsprakenstelsel: {
-      modules: ['info-button', 'versions', 'version-picker'],
+      modules: ['info-button', 'versions'],
       settings: {
         // tags: { shape: 'square' },   // optional: square badges instead of round pills
         versions: {
@@ -105,7 +105,7 @@
     // twiin-inzage.scroll.site (semi-internal, token-protected): afsprakenstelsel setup
     // with its own version list, to try out the version shift (2.0.0 normatief).
     inzage: {
-      modules: ['info-button', 'versions', 'version-picker'],
+      modules: ['info-button', 'versions'],
       settings: {
         // tags: { shape: 'square' },   // optional: square badges instead of round pills
         versions: {

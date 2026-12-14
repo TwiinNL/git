@@ -810,11 +810,23 @@
         updatePanelHeightIcon();
       }
 
+      // Compacte weergave: het thema toont het hamburgermenu (drawer) i.p.v. de
+      // zijnavigatie (Help Center: onder 1024px). We volgen het thema zelf; als
+      // de knop er niet is, valt dit terug op dezelfde breedtegrens.
+      function isCompactNav() {
+        var toggle = document.querySelector('.header-nav-toggle');
+        if (toggle) {
+          return getComputedStyle(toggle).display !== 'none' && toggle.getClientRects().length > 0;
+        }
+        return !!(window.matchMedia && window.matchMedia('(max-width: 1023px)').matches);
+      }
+
+      // Bij openen: halve hoogte op mobiel/smalle schermen, anders volledige hoogte.
       function resetPanelHeight() {
-        panelExpanded = true;
+        panelExpanded = !isCompactNav();
         var panel = el('jic-panel');
         if (panel) {
-          panel.classList.remove('jic-half-height');
+          panel.classList.toggle('jic-half-height', !panelExpanded);
         }
         updatePanelHeightIcon();
       }

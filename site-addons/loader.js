@@ -87,10 +87,11 @@
           currentUrl: 'https://afsprakenstelsel.twiin.nl/normatief',
           categories: {
             normatief: [
-              { title: 'Twiin Afsprakenstelsel 1.5.0', href: '/normatief/ta150' },
-              { title: 'Twiin Afsprakenstelsel 1.4.1', href: '/normatief/ta141' }
+              { title: 'Twiin Afsprakenstelsel 2.0.0', href: '/normatief/ta200' },
+              { title: 'Twiin Afsprakenstelsel 1.5.0', href: '/normatief/ta150' }
             ],
             uitgefaseerd: [
+              { title: 'Twiin Afsprakenstelsel 1.4.1', href: '/uitgefaseerd/ta141' },
               { title: 'Twiin Afsprakenstelsel 1.4.0', href: '/uitgefaseerd/ta140' },
               { title: 'Twiin Afsprakenstelsel 1.3.1', href: '/uitgefaseerd/ta131' },
               { title: 'Twiin Afsprakenstelsel 1.3.0', href: '/uitgefaseerd/ta130' },

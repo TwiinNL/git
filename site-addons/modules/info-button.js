@@ -6,7 +6,7 @@
  *
  * Settings (loader.js SITES.<site>.settings['info-button']), all optional:
  *   label: button text   (default 'Nieuw bij Twiin? Kijk hier eerst!')
- *   url:   page to open  (default 'https://www.twiin.nl/aan-de-slag')
+ *   url:   page to open  (default 'https://www.twiin.nl/over-twiin#Twiin-begrijpelijk')
  */
 (function () {
   'use strict';
@@ -15,7 +15,7 @@
 
   var cfg = (window.TwiinAddons && window.TwiinAddons.settings('info-button')) || {};
   var LABEL = cfg.label || 'Nieuw bij Twiin? Kijk hier eerst!';
-  var URL = cfg.url || 'https://www.twiin.nl/aan-de-slag';
+  var URL = cfg.url || 'https://www.twiin.nl/over-twiin#Twiin-begrijpelijk';
 
   function start() {
     if (document.getElementById('infoButton')) return;
